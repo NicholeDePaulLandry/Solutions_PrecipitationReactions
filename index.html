@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precipitation Reactions Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Professional Academic Font */
+        body {
+            font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+        }
+
+        .punnett-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            grid-template-rows: 80px 140px 140px;
+            gap: 12px;
+            max-width: 580px;
+            margin: 0 auto;
+        }
+        .cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background: white;
+            padding: 10px;
+            text-align: center;
+        }
+        .header-cell {
+            background: #f8fafc;
+            font-weight: bold;
+            border-color: #64748b;
+            font-size: 1.4rem;
+        }
+        .input-box {
+            width: 90%;
+            border: 2px solid #94a3b8;
+            border-radius: 8px;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e293b;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .input-box:focus {
+            border-color: #2563eb;
+            outline: none;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .coeff-input {
+            width: 45px;
+            border-bottom: 2px solid #64748b;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            background: transparent;
+            outline: none;
+            color: #2563eb;
+        }
+        .coeff-input:focus {
+            border-bottom-color: #2563eb;
+        }
+        
+        .chem-symbol {
+            display: inline-flex;
+            align-items: center;
+            line-height: 1;
+        }
+        .scripts {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            margin-left: 2px;
+            height: 1.5em;
+            justify-content: center;
+        }
+        .sup {
+            font-size: 0.6em;
+            line-height: 1;
+            vertical-align: top;
+            margin-bottom: 0.1em;
+        }
+        .sub {
+            font-size: 0.6em;
+            line-height: 1;
+            vertical-align: bottom;
+        }
+        .single-sup { vertical-align: super; font-size: 0.65em; line-height: 0; }
+        .single-sub { vertical-align: sub; font-size: 0.65em; line-height: 0; }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-12 border border-slate-200">
+        <header class="text-center mb-10 border-b-2 border-slate-100 pb-8">
+            <h1 class="text-4xl font-bold text-slate-800 tracking-tight">Precipitation Reactions</h1>
+            <p class="text-slate-600 mt-3 text-xl italic text-center">Predict products, identify the solid, and balance the equation.</p>
+        </header>
+
+        <!-- Centered Reaction Bar -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 p-6 rounded-2xl mb-12 text-center shadow-lg border border-slate-950">
+            <p class="text-2xl text-white font-bold tracking-wide flex items-center justify-center gap-4" id="equationDisplay">
+                <!-- Content handled by JS -->
+            </p>
+        </div>
+
+        <!-- Step 1: The Punnett Square -->
+        <div id="step1Section">
+            <h2 class="text-center text-slate-500 font-bold uppercase tracking-widest mb-6 text-sm">Step 1: Predict the Chemical Formulas</h2>
+            <div class="punnett-grid mb-12" id="gridContainer">
+                <div class="cell bg-transparent border-0"></div>
+                
+                <div class="cell header-cell border-b-4 border-b-indigo-500" id="anion1"></div>
+                <div class="cell header-cell border-b-4 border-b-indigo-500" id="anion2"></div>
+
+                <div class="cell header-cell border-r-4 border-r-indigo-500" id="cation1"></div>
+                <div class="cell italic text-slate-400 text-xs font-sans uppercase tracking-widest">Reactant 1</div>
+                <div class="cell border-blue-200 bg-blue-50/30">
+                    <span class="text-xs font-bold text-indigo-500 mb-2 uppercase tracking-widest font-sans">Product A</span>
+                    <input type="text" id="ans1" class="input-box chem-input" placeholder="Formula">
+                </div>
+
+                <div class="cell header-cell border-r-4 border-r-indigo-500" id="cation2"></div>
+                <div class="cell border-blue-200 bg-blue-50/30">
+                    <span class="text-xs font-bold text-indigo-500 mb-2 uppercase tracking-widest font-sans">Product B</span>
+                    <input type="text" id="ans2" class="input-box chem-input" placeholder="Formula">
+                </div>
+                <div class="cell italic text-slate-400 text-xs font-sans uppercase tracking-widest">Reactant 2</div>
+            </div>
+
+            <div class="flex flex-col items-center gap-6">
+                <button id="verifyStep1" onclick="checkStep1()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-xl transition-all shadow-lg text-lg uppercase tracking-widest">
+                    Verify Formulas
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Solubility Rules -->
+        <div id="step2Section" class="hidden mt-12 pt-12 border-t-4 border-dashed border-slate-100 fade-in">
+            <h2 class="text-center text-indigo-600 font-bold uppercase tracking-widest mb-8 text-sm">Step 2: Identify the Precipitate</h2>
+            
+            <div class="bg-indigo-50 p-8 rounded-2xl border-2 border-indigo-100 text-center">
+                <p class="text-xl text-slate-700 mb-6">Based on solubility rules, which of these products will form a <b>solid precipitate</b>?</p>
+                
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button id="opt1" onclick="checkStep2(0)" class="bg-white border-2 border-indigo-300 hover:border-indigo-600 px-8 py-4 rounded-xl text-2xl font-bold text-indigo-700 transition-all shadow-sm hover:shadow-md"></button>
+                    <button id="opt2" onclick="checkStep2(1)" class="bg-white border-2 border-indigo-300 hover:border-indigo-600 px-8 py-4 rounded-xl text-2xl font-bold text-indigo-700 transition-all shadow-sm hover:shadow-md"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Balancing Equation -->
+        <div id="step3Section" class="hidden mt-12 pt-12 border-t-4 border-dashed border-slate-100 fade-in">
+            <h2 class="text-center text-emerald-600 font-bold uppercase tracking-widest mb-8 text-sm">Step 3: Balance the Equation</h2>
+            
+            <div class="bg-emerald-50 p-8 rounded-2xl border-2 border-emerald-100 text-center">
+                <p class="text-lg text-slate-700 mb-8 italic">Enter the coefficients to balance the complete reaction (use 1 if the coefficient is one).</p>
+                
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xl font-bold text-slate-800" id="balancingRow">
+                    <!-- Populated by JS -->
+                </div>
+
+                <button id="verifyStep3" onclick="checkStep3()" class="mt-8 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-10 rounded-xl transition-all shadow-lg text-lg uppercase tracking-widest">
+                    Check Balancing
+                </button>
+            </div>
+        </div>
+
+        <div id="finalFeedback" class="hidden mt-10 w-full p-8 rounded-2xl text-center font-medium transition-all duration-300 shadow-xl border-2"></div>
+
+        <div class="mt-12 text-center">
+            <button onclick="window.location.reload()" class="text-slate-400 hover:text-indigo-600 text-sm font-bold flex items-center justify-center gap-2 mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658a.25.25 0 0 1-.41-.192z"/>
+                </svg>
+                Get New Random Reaction
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const subscriptsMap = {
+            '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+            '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉'
+        };
+
+        const reactions = [
+            {
+                equation: 'AgNO<span class="single-sub">3</span> + NaCl',
+                cation1: '<span class="chem-symbol">Ag<span class="single-sup">1+</span></span>',
+                cation2: '<span class="chem-symbol">Na<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">NO<div class="scripts"><div class="sup">1-</div><div class="sub">3</div></div></span>',
+                anion2: '<span class="chem-symbol">Cl<span class="single-sup">1-</span></span>',
+                answers: ['AgCl', 'NaNO3'],
+                precipitate: 'AgCl',
+                displayAnswers: ['AgCl', 'NaNO₃'],
+                balancing: {
+                    parts: ['AgNO₃(aq)', 'NaCl(aq)', 'AgCl(s)', 'NaNO₃(aq)'],
+                    coeffs: [1, 1, 1, 1]
+                }
+            },
+            {
+                equation: 'Pb(NO<span class="single-sub">3</span>)<span class="single-sub">2</span> + KI',
+                cation1: '<span class="chem-symbol">Pb<span class="single-sup">2+</span></span>',
+                cation2: '<span class="chem-symbol">K<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">NO<div class="scripts"><div class="sup">1-</div><div class="sub">3</div></div></span>',
+                anion2: '<span class="chem-symbol">I<span class="single-sup">1-</span></span>',
+                answers: ['PbI2', 'KNO3'],
+                precipitate: 'PbI2',
+                displayAnswers: ['PbI₂', 'KNO₃'],
+                balancing: {
+                    parts: ['Pb(NO₃)₂(aq)', 'KI(aq)', 'PbI₂(s)', 'KNO₃(aq)'],
+                    coeffs: [1, 2, 1, 2]
+                }
+            },
+            {
+                equation: 'BaCl<span class="single-sub">2</span> + Na<span class="single-sub">2</span>SO<span class="single-sub">4</span>',
+                cation1: '<span class="chem-symbol">Ba<span class="single-sup">2+</span></span>',
+                cation2: '<span class="chem-symbol">Na<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">Cl<span class="single-sup">1-</span></span>',
+                anion2: '<span class="chem-symbol">SO<div class="scripts"><div class="sup">2-</div><div class="sub">4</div></div></span>',
+                answers: ['BaSO4', 'NaCl'],
+                precipitate: 'BaSO4',
+                displayAnswers: ['BaSO₄', 'NaCl'],
+                balancing: {
+                    parts: ['BaCl₂(aq)', 'Na₂SO₄(aq)', 'BaSO₄(s)', 'NaCl(aq)'],
+                    coeffs: [1, 1, 1, 2]
+                }
+            },
+            {
+                equation: 'CaCl<span class="single-sub">2</span> + Na<span class="single-sub">2</span>CO<span class="single-sub">3</span>',
+                cation1: '<span class="chem-symbol">Ca<span class="single-sup">2+</span></span>',
+                cation2: '<span class="chem-symbol">Na<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">Cl<span class="single-sup">1-</span></span>',
+                anion2: '<span class="chem-symbol">CO<div class="scripts"><div class="sup">2-</div><div class="sub">3</div></div></span>',
+                answers: ['CaCO3', 'NaCl'],
+                precipitate: 'CaCO3',
+                displayAnswers: ['CaCO₃', 'NaCl'],
+                balancing: {
+                    parts: ['CaCl₂(aq)', 'Na₂CO₃(aq)', 'CaCO₃(s)', 'NaCl(aq)'],
+                    coeffs: [1, 1, 1, 2]
+                }
+            },
+            {
+                equation: 'FeCl<span class="single-sub">3</span> + NaOH',
+                cation1: '<span class="chem-symbol">Fe<span class="single-sup">3+</span></span>',
+                cation2: '<span class="chem-symbol">Na<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">Cl<span class="single-sup">1-</span></span>',
+                anion2: '<span class="chem-symbol">OH<span class="single-sup">1-</span></span>',
+                answers: ['Fe(OH)3', 'NaCl'],
+                precipitate: 'Fe(OH)3',
+                displayAnswers: ['Fe(OH)₃', 'NaCl'],
+                balancing: {
+                    parts: ['FeCl₃(aq)', 'NaOH(aq)', 'Fe(OH)₃(s)', 'NaCl(aq)'],
+                    coeffs: [1, 3, 1, 3]
+                }
+            },
+            {
+                equation: 'CuSO<span class="single-sub">4</span> + Na<span class="single-sub">2</span>S',
+                cation1: '<span class="chem-symbol">Cu<span class="single-sup">2+</span></span>',
+                cation2: '<span class="chem-symbol">Na<span class="single-sup">1+</span></span>',
+                anion1: '<span class="chem-symbol">SO<div class="scripts"><div class="sup">2-</div><div class="sub">4</div></div></span>',
+                anion2: '<span class="chem-symbol">S<span class="single-sup">2-</span></span>',
+                answers: ['CuS', 'Na2SO4'],
+                precipitate: 'CuS',
+                displayAnswers: ['CuS', 'Na₂SO₄'],
+                balancing: {
+                    parts: ['CuSO₄(aq)', 'Na₂S(aq)', 'CuS(s)', 'Na₂SO₄(aq)'],
+                    coeffs: [1, 1, 1, 1]
+                }
+            }
+        ];
+
+        let activeReaction = null;
+        const feedback = document.getElementById('finalFeedback');
+        const inputs = document.querySelectorAll('.chem-input');
+
+        function initActivity() {
+            activeReaction = reactions[Math.floor(Math.random() * reactions.length)];
+            
+            document.getElementById('equationDisplay').innerHTML = `
+                <span>${activeReaction.equation}</span>
+                <span class="text-slate-500 mx-2">&rarr;</span>
+                <span class="flex gap-2">
+                    <span class="text-slate-600">?</span>
+                    <span>+</span>
+                    <span class="text-slate-600">?</span>
+                </span>
+            `;
+            document.getElementById('cation1').innerHTML = activeReaction.cation1;
+            document.getElementById('cation2').innerHTML = activeReaction.cation2;
+            document.getElementById('anion1').innerHTML = activeReaction.anion1;
+            document.getElementById('anion2').innerHTML = activeReaction.anion2;
+
+            document.getElementById('opt1').textContent = activeReaction.displayAnswers[0];
+            document.getElementById('opt2').textContent = activeReaction.displayAnswers[1];
+        }
+
+        inputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                let cursorPosition = e.target.selectionStart;
+                let value = e.target.value;
+                let newValue = "";
+                for (let char of value) {
+                    newValue += subscriptsMap[char] || char;
+                }
+                e.target.value = newValue;
+                e.target.setSelectionRange(cursorPosition, cursorPosition);
+            });
+        });
+
+        function normalize(str) {
+            let normal = str.trim();
+            for (const [num, sub] of Object.entries(subscriptsMap)) {
+                normal = normal.split(sub).join(num);
+            }
+            return normal;
+        }
+
+        function checkStep1() {
+            const a1 = normalize(document.getElementById('ans1').value);
+            const a2 = normalize(document.getElementById('ans2').value);
+            const correctSet = activeReaction.answers.map(ans => ans.toLowerCase());
+            
+            const isCorrect = (correctSet.includes(a1.toLowerCase()) && 
+                               correctSet.includes(a2.toLowerCase()) && 
+                               a1.toLowerCase() !== a2.toLowerCase());
+
+            if (isCorrect) {
+                document.getElementById('verifyStep1').disabled = true;
+                document.getElementById('verifyStep1').textContent = "Formulas Correct ✓";
+                document.getElementById('verifyStep1').className = "bg-green-600 text-white font-bold py-4 px-10 rounded-xl shadow-lg text-lg uppercase tracking-widest";
+                inputs.forEach(i => i.disabled = true);
+                document.getElementById('step2Section').classList.remove('hidden');
+                document.getElementById('step2Section').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showSimpleFeedback("Check your chemical formulas! Ensure the charges balance to zero.", "red");
+            }
+        }
+
+        function checkStep2(optionIndex) {
+            const selectedText = normalize(activeReaction.displayAnswers[optionIndex]);
+            const correctPrecipitate = activeReaction.precipitate;
+
+            if (selectedText.toLowerCase() === correctPrecipitate.toLowerCase()) {
+                const btnId = optionIndex === 0 ? 'opt1' : 'opt2';
+                const otherBtnId = optionIndex === 0 ? 'opt2' : 'opt1';
+                document.getElementById(btnId).className = "bg-green-600 border-2 border-green-700 px-8 py-4 rounded-xl text-2xl font-bold text-white shadow-xl";
+                document.getElementById(otherBtnId).disabled = true;
+                document.getElementById(otherBtnId).style.opacity = "0.3";
+                
+                setupStep3();
+                document.getElementById('step3Section').classList.remove('hidden');
+                document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showSimpleFeedback("Incorrect solubility analysis. Check which ion combination creates an insoluble salt.", "amber");
+            }
+        }
+
+        function setupStep3() {
+            const row = document.getElementById('balancingRow');
+            row.innerHTML = '';
+            
+            activeReaction.balancing.parts.forEach((formula, idx) => {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'coeff-input';
+                input.id = `coeff${idx}`;
+                input.min = '1';
+                
+                const span = document.createElement('span');
+                // Format the formula with subscripts for display
+                let formatted = formula.replace(/\d/g, m => subscriptsMap[m]);
+                span.innerHTML = formatted;
+
+                row.appendChild(input);
+                row.appendChild(span);
+
+                if (idx === 1) {
+                    const arrow = document.createElement('span');
+                    arrow.innerHTML = '&nbsp; &rarr; &nbsp;';
+                    row.appendChild(arrow);
+                } else if (idx !== 3) {
+                    const plus = document.createElement('span');
+                    plus.innerHTML = '&nbsp; + &nbsp;';
+                    row.appendChild(plus);
+                }
+            });
+        }
+
+        function checkStep3() {
+            const userCoeffs = [
+                parseInt(document.getElementById('coeff0').value) || 0,
+                parseInt(document.getElementById('coeff1').value) || 0,
+                parseInt(document.getElementById('coeff2').value) || 0,
+                parseInt(document.getElementById('coeff3').value) || 0
+            ];
+
+            const isCorrect = userCoeffs.every((val, idx) => val === activeReaction.balancing.coeffs[idx]);
+
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = "mt-10 w-full p-10 rounded-2xl text-center font-medium bg-green-50 text-green-900 border-green-200 shadow-2xl border-2 fade-in";
+                feedback.innerHTML = `
+                    <p class="text-4xl mb-4">Complete Success!</p>
+                    <p class="text-xl mb-6">You successfully predicted the products, identified the precipitate, and balanced the full chemical equation.</p>
+                    <div class="inline-block bg-green-600 text-white px-8 py-3 rounded-full text-lg font-bold uppercase tracking-widest">
+                        Master Chemist Status Achieved
+                    </div>
+                `;
+                document.getElementById('verifyStep3').disabled = true;
+                document.getElementById('verifyStep3').textContent = "Equation Balanced ✓";
+                document.getElementById('verifyStep3').className = "mt-8 bg-green-600 text-white font-bold py-4 px-10 rounded-xl shadow-lg text-lg uppercase tracking-widest";
+            } else {
+                feedback.className = "mt-10 w-full p-8 rounded-2xl text-center font-medium bg-red-50 text-red-900 border-red-200 shadow-xl border-2 fade-in";
+                feedback.innerHTML = `
+                    <p class="text-2xl mb-2">Equation is Unbalanced</p>
+                    <p class="text-lg">Count the atoms of each element on both sides of the arrow. Ensure they are equal!</p>
+                `;
+                setTimeout(() => feedback.classList.add('hidden'), 5000);
+            }
+        }
+
+        function showSimpleFeedback(msg, color) {
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-6 w-full p-6 rounded-xl text-center font-medium bg-${color}-50 text-${color}-900 border-${color}-200 shadow-md border-2`;
+            feedback.innerHTML = msg;
+            setTimeout(() => feedback.classList.add('hidden'), 3000);
+        }
+
+        initActivity();
+    </script>
+</body>
+</html>
